@@ -1,142 +1,711 @@
+
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>届いたプレゼント</title>
-<style>
-  * {box-sizing:border-box}
-  body {margin:0; background:#f8f5ef; color:#564338; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
-  main {max-width:1100px; margin:0 auto; padding:22px 12px 65px}
-  h1 {font-size:clamp(23px,4vw,33px);text-align:center;margin:12px 0 8px}
-  .intro {text-align:center;line-height:1.8;margin:0 0 22px}
-  .room {position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:12px; background:#f1eee1; box-shadow:0 2px 16px #55443320}
-  .room-bg {display:block; width:100%;height:100%;object-fit:fill}
-  .gift {position:absolute; height:auto; pointer-events:none; user-select:none; -webkit-user-drag:none}
-  section {background:white; padding:20px; border-radius:12px; margin-top:20px; border:1px solid #e6ded3}
-  h2 {font-size:19px;margin:0 0 12px}
-  .counter {display:flex;flex-wrap:wrap;align-items:center;gap:14px}
-  input[type=range] {flex:1;min-width:170px;accent-color:#88735f}
-  .count {font-variant-numeric:tabular-nums;min-width:65px}
-  .hint {font-size:13px;color:#806e60;line-height:1.6}
-  .gifts-list {display:flex;flex-wrap:wrap;gap:8px}
-  .gift-button {border:1px solid #c9b8a3;background:#fff8ee;border-radius:9px;padding:10px 14px;color:#66503a;cursor:pointer}
-  .gift-button:focus-visible {outline:3px solid #3d83d6;outline-offset:2px}
-  dialog {border:1px solid #dfd0bc;border-radius:14px;max-width:min(90vw,430px);padding:25px;box-shadow:0 12px 40px #0003}
-  dialog::backdrop {background:#0008}
-  .close {padding:8px 18px;border-radius:7px;border:1px solid #cab69e;background:#fff6ea}
-</style>
-</head>
-<body>
-<main>
-  <h1>届いたプレゼント 🎁</h1>
-  <p class="intro">お部屋に、少しずつ贈り物が届いています。</p>
-  <div class="room" id="room" aria-label="プレゼントが増えていくお部屋">
-    <img class="room-bg" src="room.png" alt="ステンドグラスの窓とソファのあるお部屋">
-  </div>
-  <section>
-    <h2>プレゼントを届ける（表示テスト）</h2>
-    <div class="counter">
-      <label for="count">仮の投稿数</label>
-      <input type="range" id="count" min="0" max="24" value="5">
-      <strong class="count" id="count-label">5個</strong>
-    </div>
-    <p class="hint">スライダーを動かすとプレゼントが増えるよ。今はテスト用で、投稿の保存や送信はまだできません。</p>
-  </section>
-  <section>
-    <h2>届いたプレゼント</h2>
-    <div class="gifts-list" id="list"></div>
-    <p class="hint">ボタンを押すと中身を表示。ここも仮のメッセージだよ。</p>
-  </section>
-</main>
-<dialog id="detail">
-  <h2 id="detail-title"></h2>
-  <p id="detail-text"></p>
-  <form method="dialog"><button class="close">閉じる</button></form>
-</dialog>
-<script>
-  // 素材は元のサイズごとに：丸い箱3種・四角い箱3種・小さな包み4種
-  const images = {
-    round: ['gift01.png','gift02.png','gift03.png'],
-    square:['gift04.png','gift05.png','gift06.png'],
-    small: ['gift07.png','gift08.png','gift09.png','gift10.png']
-  };
+  <meta charset="utf-8">
 
-  // 元画像1920x1080上での位置（左上x・y、横幅w）。奥から手前へ。
-  // 同じ場所で重なる場合、後から追加した贈り物が手前に表示される。
-  const spots = [
-    // ソファ
-    {x:1245,y:626,w:153,type:'round'},
-    {x:1271,y:551,w:113,type:'square'},
-    {x:1464,y:620,w:146,type:'round'},
-    {x:1490,y:547,w:109,type:'square'},
-    // 右のテーブル
-    {x:1375,y:742,w:151,type:'round'},
-    {x:1401,y:667,w:113,type:'square'},
-    {x:1565,y:751,w:92,type:'small'},
-    // 左の机
-    {x:125,y:442,w:148,type:'round'},
-    {x:151,y:367,w:111,type:'square'},
-    {x:300,y:450,w:91,type:'small'},
-    // 床：奥側から手前側へ
-    {x:1024,y:817,w:145,type:'round'},
-    {x:1185,y:849,w:92,type:'small'},
-    {x:908,y:873,w:154,type:'round'},
-    {x:933,y:800,w:114,type:'square'},
-    {x:738,y:855,w:91,type:'small'},
-    {x:625,y:890,w:154,type:'round'},
-    {x:652,y:815,w:112,type:'square'},
-    {x:1341,y:877,w:142,type:'round'},
-    {x:1456,y:908,w:90,type:'small'},
-    {x:380,y:881,w:145,type:'round'},
-    {x:405,y:809,w:111,type:'square'},
-    {x:1110,y:945,w:90,type:'small'},
-    {x:1630,y:900,w:142,type:'round'},
-    {x:1778,y:943,w:90,type:'small'}
-  ];
+  <!-- スマホやiPadでも画面幅に合わせて表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  // 乱数に見えるが投稿番号で固定される選び方。
-  // 毎回画像が変わらないので、後からFirebase接続しても表示が安定する。
-  function chooseImage(type, n) {
-    const choices = images[type];
-    return choices[(n * 7 + Math.floor(n/3)) % choices.length];
-  }
-  const room = document.getElementById('room');
-  const list = document.getElementById('list');
-  const slider = document.getElementById('count');
-  const label = document.getElementById('count-label');
-  const modal = document.getElementById('detail');
+  <!-- ブラウザのタブに表示されるタイトル -->
+  <title>届いたプレゼント</title>
 
-  function render(count) {
-    room.querySelectorAll('.gift').forEach(el => el.remove());
-    list.replaceChildren();
-    label.textContent = `${count}個`;
-    for (let i=0; i<count; i++) {
-      const spot = spots[i];
-      const img = document.createElement('img');
-      img.className = 'gift';
-      img.src = chooseImage(spot.type, i);
-      img.alt = '';
-      img.style.left = `${spot.x / 1920 * 100}%`;
-      img.style.top = `${spot.y / 1080 * 100}%`;
-      img.style.width = `${spot.w / 1920 * 100}%`;
-      img.style.zIndex = String(i + 1);
-      room.appendChild(img);
-      const button = document.createElement('button');
-      button.className = 'gift-button';
-      button.textContent = `🎁 その${i+1}`;
-      button.addEventListener('click', () => {
-        document.getElementById('detail-title').textContent = `届いたプレゼント その${i+1}`;
-        document.getElementById('detail-text').textContent = 'こちらに投稿者名・コメント・作品リンクが入ります。';
-        modal.showModal();
-      });
-      list.appendChild(button);
+  <style>
+    /* =========================================
+       CSS：ページ全体の見た目
+       ========================================= */
+
+    /* paddingなどを含めたサイズ計算に統一 */
+    * {
+      box-sizing: border-box;
     }
-    if (count === 0) list.textContent = 'まだプレゼントは届いていません。';
-  }
-  slider.max = String(spots.length);
-  slider.addEventListener('input', () => render(Number(slider.value)));
-  render(Number(slider.value));
-</script>
+
+    /* ページ全体の背景・文字色・フォント */
+    body {
+      margin: 0;
+      background: #f8f5ef;
+      color: #564338;
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Hiragino Kaku Gothic ProN",
+        Meiryo,
+        sans-serif;
+    }
+
+    /* メイン部分の幅と余白 */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 22px 12px 65px;
+    }
+
+    /* ページタイトル */
+    h1 {
+      font-size: clamp(23px, 4vw, 33px);
+      text-align: center;
+      margin: 12px 0 8px;
+    }
+
+    /* タイトル下の説明文 */
+    .intro {
+      text-align: center;
+      line-height: 1.8;
+      margin: 0 0 22px;
+    }
+
+    /* =========================================
+       お部屋の画像表示
+       ========================================= */
+
+    /* 背景画像とプレゼントを重ねるための枠 */
+    .room {
+      position: relative;
+
+      /* 横幅は親要素いっぱい */
+      width: 100%;
+
+      /* 元画像と同じ横16：縦9の比率 */
+      aspect-ratio: 16 / 9;
+
+      /* 枠の外にはみ出した画像は表示しない */
+      overflow: hidden;
+
+      border-radius: 12px;
+      background: #f1eee1;
+      box-shadow: 0 2px 16px #55443320;
+    }
+
+    /* 部屋の背景画像 */
+    .room-bg {
+      display: block;
+      width: 100%;
+      height: 100%;
+
+      /* 枠のサイズに合わせて表示 */
+      object-fit: fill;
+    }
+
+    /* 部屋の上に重ねるプレゼント画像 */
+    .gift {
+      /* roomを基準に自由な位置へ配置 */
+      position: absolute;
+
+      /* 横幅に合わせ、高さは画像比率を維持 */
+      height: auto;
+
+      /* プレゼント画像自体はクリックできない */
+      pointer-events: none;
+
+      /* 長押しやドラッグで画像を選択させない */
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* =========================================
+       投稿フォーム・投稿一覧の見た目
+       ========================================= */
+
+    /* 白いパネル部分 */
+    section {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      border: 1px solid #e6ded3;
+    }
+
+    /* パネルの見出し */
+    h2 {
+      font-size: 19px;
+      margin: 0 0 12px;
+    }
+
+    /* 仮の投稿数を調整する部分 */
+    .counter {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* 投稿数を変えるスライダー */
+    input[type=range] {
+      flex: 1;
+      min-width: 170px;
+      accent-color: #88735f;
+    }
+
+    /* 「5個」などの数値表示 */
+    .count {
+      font-variant-numeric: tabular-nums;
+      min-width: 65px;
+    }
+
+    /* 補足説明の小さな文字 */
+    .hint {
+      font-size: 13px;
+      color: #806e60;
+      line-height: 1.6;
+    }
+
+    /* =========================================
+       届いたプレゼントのボタン
+       ========================================= */
+
+    /* ボタンを横に並べ、収まらなければ改行 */
+    .gifts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* プレゼント「その1」「その2」などのボタン */
+    .gift-button {
+      border: 1px solid #c9b8a3;
+      background: #fff8ee;
+      border-radius: 9px;
+      padding: 10px 14px;
+      color: #66503a;
+      cursor: pointer;
+    }
+
+    /* キーボードで選択したときの枠線 */
+    .gift-button:focus-visible {
+      outline: 3px solid #3d83d6;
+      outline-offset: 2px;
+    }
+
+    /* =========================================
+       投稿内容を表示するポップアップ
+       ========================================= */
+
+    dialog {
+      border: 1px solid #dfd0bc;
+      border-radius: 14px;
+      max-width: min(90vw, 430px);
+      padding: 25px;
+      box-shadow: 0 12px 40px #0003;
+    }
+
+    /* ポップアップ表示中の背景を暗くする */
+    dialog::backdrop {
+      background: #0008;
+    }
+
+    /* ポップアップを閉じるボタン */
+    .close {
+      padding: 8px 18px;
+      border-radius: 7px;
+      border: 1px solid #cab69e;
+      background: #fff6ea;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+
+    <!-- =====================================
+         ページ上部：タイトルとお部屋
+         ===================================== -->
+
+    <h1>届いたプレゼント 🎁</h1>
+
+    <p class="intro">
+      お部屋に、少しずつ贈り物が届いています。
+    </p>
+
+    <!--
+      room.png が背景画像。
+
+      このdivの中に、JavaScriptで
+      プレゼント画像が自動追加される。
+    -->
+    <div
+      class="room"
+      id="room"
+      aria-label="プレゼントが増えていくお部屋"
+    >
+      <img
+        class="room-bg"
+        src="room.png"
+        alt="ステンドグラスの窓とソファのあるお部屋"
+      >
+    </div>
+
+    <!-- =====================================
+         仮の投稿フォーム（現在は表示テスト用）
+         ===================================== -->
+
+    <section>
+      <h2>プレゼントを届ける（表示テスト）</h2>
+
+      <div class="counter">
+        <label for="count">仮の投稿数</label>
+
+        <!--
+          min：最小値
+          max：最大値
+          value：最初に表示する投稿数
+
+          最大値は後でJavaScript側から設定する。
+        -->
+        <input
+          type="range"
+          id="count"
+          min="0"
+          max="24"
+          value="5"
+        >
+
+        <!-- 現在の投稿数を表示 -->
+        <strong class="count" id="count-label">5個</strong>
+      </div>
+
+      <p class="hint">
+        スライダーを動かすとプレゼントが増えるよ。
+        今はテスト用で、投稿の保存や送信はまだできません。
+      </p>
+    </section>
+
+    <!-- =====================================
+         届いたプレゼントの一覧
+         ===================================== -->
+
+    <section>
+      <h2>届いたプレゼント</h2>
+
+      <!--
+        JavaScriptによって
+        「🎁 その1」「🎁 その2」などの
+        ボタンが自動的に追加される。
+      -->
+      <div class="gifts-list" id="list"></div>
+
+      <p class="hint">
+        ボタンを押すと中身を表示。
+        ここも仮のメッセージだよ。
+      </p>
+    </section>
+
+  </main>
+
+  <!-- =====================================
+       投稿内容のポップアップ
+       ===================================== -->
+
+  <!--
+    dialogタグはポップアップ表示用。
+
+    JavaScriptの showModal() で開く。
+    form method="dialog" で閉じられる。
+  -->
+  <dialog id="detail">
+
+    <!-- プレゼント番号 -->
+    <h2 id="detail-title"></h2>
+
+    <!-- 投稿内容 -->
+    <p id="detail-text"></p>
+
+    <form method="dialog">
+      <button class="close">閉じる</button>
+    </form>
+
+  </dialog>
+
+
+  <script>
+    /* =========================================
+       JavaScript：プレゼントの表示処理
+       ========================================= */
+
+
+    /* -----------------------------------------
+       ① プレゼント画像の種類
+
+       ここで使用する画像ファイルを指定する。
+
+       round  = 丸い大きな箱（3種類）
+       square = 四角い中サイズの箱（3種類）
+       small  = 小さな包み（4種類）
+
+       同じフォルダに画像が保存されている前提。
+       ----------------------------------------- */
+
+    const images = {
+      round: [
+        'gift01.png',
+        'gift02.png',
+        'gift03.png'
+      ],
+
+      square: [
+        'gift04.png',
+        'gift05.png',
+        'gift06.png'
+      ],
+
+      small: [
+        'gift07.png',
+        'gift08.png',
+        'gift09.png',
+        'gift10.png'
+      ]
+    };
+
+
+    /* -----------------------------------------
+       ② プレゼントを置く位置とサイズ
+
+       ★今後、配置調整で主に編集する場所！
+
+       元の背景画像は1920 × 1080を基準にする。
+
+       x    = 左端からの距離（px）
+       y    = 上端からの距離（px）
+       w    = プレゼントの表示横幅（px）
+       type = 使用する画像の種類
+
+       例：
+       {x:1245, y:626, w:153, type:'round'}
+
+       → 左から1245px、上から626pxの場所に、
+         横幅153pxで丸い箱を表示する。
+
+       配列の上から順番に追加される。
+
+       現在の配置順：
+       ソファ → 右テーブル → 左机 → 床
+
+       ※同じ場所で重なった場合、
+         後から追加した箱を手前に表示する。
+       ----------------------------------------- */
+
+    const spots = [
+
+      // ===== ソファ =====
+
+      // 丸い箱（土台）
+      {x:1245, y:626, w:153, type:'round'},
+
+      // 丸い箱の上に載せる四角い箱
+      {x:1271, y:551, w:113, type:'square'},
+
+      // ソファ右側の丸い箱
+      {x:1464, y:620, w:146, type:'round'},
+
+      // その上に載せる四角い箱
+      {x:1490, y:547, w:109, type:'square'},
+
+
+      // ===== 右のテーブル =====
+
+      {x:1375, y:742, w:151, type:'round'},
+
+      // 上に重ねる四角い箱
+      {x:1401, y:667, w:113, type:'square'},
+
+      // 横に置く小さな包み
+      {x:1565, y:751, w:92, type:'small'},
+
+
+      // ===== 左の机 =====
+
+      {x:125, y:442, w:148, type:'round'},
+
+      // 上に重ねる四角い箱
+      {x:151, y:367, w:111, type:'square'},
+
+      // 横に置く小さな包み
+      {x:300, y:450, w:91, type:'small'},
+
+
+      // ===== 床：奥側から手前側へ =====
+
+      {x:1024, y:817, w:145, type:'round'},
+
+      {x:1185, y:849, w:92, type:'small'},
+
+      {x:908, y:873, w:154, type:'round'},
+
+      // ひとつ前の丸い箱の上
+      {x:933, y:800, w:114, type:'square'},
+
+      {x:738, y:855, w:91, type:'small'},
+
+      {x:625, y:890, w:154, type:'round'},
+
+      // ひとつ前の丸い箱の上
+      {x:652, y:815, w:112, type:'square'},
+
+      {x:1341, y:877, w:142, type:'round'},
+
+      {x:1456, y:908, w:90, type:'small'},
+
+      {x:380, y:881, w:145, type:'round'},
+
+      // ひとつ前の丸い箱の上
+      {x:405, y:809, w:111, type:'square'},
+
+      {x:1110, y:945, w:90, type:'small'},
+
+      {x:1630, y:900, w:142, type:'round'},
+
+      {x:1778, y:943, w:90, type:'small'}
+
+    ];
+
+
+    /* -----------------------------------------
+       ③ 表示する画像を選択する関数
+
+       type：画像の種類
+       n   ：投稿番号（0から始まる）
+
+       同じ番号なら、毎回同じ画像が選ばれる。
+
+       完全な乱数ではなく、番号を使った
+       疑似的なランダム選択。
+
+       ページを再読み込みしても
+       同じプレゼントが表示される。
+
+       Firebase接続後も表示が安定する。
+       ----------------------------------------- */
+
+    function chooseImage(type, n) {
+
+      // 指定された種類の画像リストを取得
+      const choices = images[type];
+
+      // 画像リストの中から1つ選択
+      const index =
+        (n * 7 + Math.floor(n / 3)) % choices.length;
+
+      // 選ばれた画像のファイル名を返す
+      return choices[index];
+    }
+
+
+    /* -----------------------------------------
+       ④ HTMLの要素を取得する
+
+       getElementById() は、
+       HTMLの id が一致する要素を探す命令。
+
+       ここで取得した要素を
+       JavaScriptから操作できるようにする。
+       ----------------------------------------- */
+
+    // 部屋の表示領域
+    const room = document.getElementById('room');
+
+    // プレゼント一覧
+    const list = document.getElementById('list');
+
+    // 投稿数スライダー
+    const slider = document.getElementById('count');
+
+    // 投稿数の表示
+    const label = document.getElementById('count-label');
+
+    // 投稿内容のポップアップ
+    const modal = document.getElementById('detail');
+
+
+    /* -----------------------------------------
+       ⑤ プレゼントを画面に表示する関数
+
+       render(count)
+
+       count = 表示したいプレゼント数
+
+       この関数が呼ばれると、
+
+       1. 今のプレゼント画像を削除
+       2. 今の一覧ボタンを削除
+       3. 指定された件数だけ新しく表示
+
+       という処理をする。
+       ----------------------------------------- */
+
+    function render(count) {
+
+      // 現在表示されているプレゼントを削除
+      room.querySelectorAll('.gift').forEach(el => {
+        el.remove();
+      });
+
+      // 一覧ボタンをすべて削除
+      list.replaceChildren();
+
+      // 「5個」などの表示を更新
+      label.textContent = `${count}個`;
+
+
+      /* ---------------------------------------
+         プレゼントを1個ずつ追加する
+
+         i = 0 から始まり、count回繰り返す。
+         --------------------------------------- */
+
+      for (let i = 0; i < count; i++) {
+
+        // i番目の配置情報を取得する
+        const spot = spots[i];
+
+
+        /* -------------------------------------
+           プレゼント画像を作成
+           ------------------------------------- */
+
+        // img要素を新しく作成
+        const img = document.createElement('img');
+
+        // CSSのgiftクラスを設定
+        img.className = 'gift';
+
+        // 画像ファイルを選択
+        img.src = chooseImage(spot.type, i);
+
+        // 装飾画像なので空の代替テキスト
+        img.alt = '';
+
+
+        /* -------------------------------------
+           位置・サイズの指定
+
+           背景は1920 × 1080を基準にしている。
+
+           ピクセル値を％に変換することで、
+           画面が縮小されても配置を維持する。
+           ------------------------------------- */
+
+        // 左からの位置
+        img.style.left =
+          `${spot.x / 1920 * 100}%`;
+
+        // 上からの位置
+        img.style.top =
+          `${spot.y / 1080 * 100}%`;
+
+        // プレゼントの横幅
+        img.style.width =
+          `${spot.w / 1920 * 100}%`;
+
+
+        /* -------------------------------------
+           重なり順
+
+           z-indexは数字が大きいほど手前。
+
+           i+1なので、後から追加した箱ほど
+           手前に表示される。
+           ------------------------------------- */
+
+        img.style.zIndex = String(i + 1);
+
+        // 完成した画像要素を部屋に追加
+        room.appendChild(img);
+
+
+        /* -------------------------------------
+           「その1」「その2」のボタンを作成
+           ------------------------------------- */
+
+        // button要素を新しく作成
+        const button = document.createElement('button');
+
+        // CSSのgift-buttonクラスを設定
+        button.className = 'gift-button';
+
+        // ボタンに表示する文字
+        button.textContent = `🎁 その${i + 1}`;
+
+
+        /* -------------------------------------
+           ボタンをクリックしたときの処理
+           ------------------------------------- */
+
+        button.addEventListener('click', () => {
+
+          // ポップアップのタイトルを更新
+          document.getElementById(
+            'detail-title'
+          ).textContent =
+            `届いたプレゼント その${i + 1}`;
+
+          // 今はテスト用の固定メッセージ
+          document.getElementById(
+            'detail-text'
+          ).textContent =
+            'こちらに投稿者名・コメント・作品リンクが入ります。';
+
+          // ポップアップを開く
+          modal.showModal();
+
+        });
+
+        // 完成したボタンを一覧に追加
+        list.appendChild(button);
+
+      }
+
+
+      // 投稿数が0件の場合の表示
+      if (count === 0) {
+        list.textContent =
+          'まだプレゼントは届いていません。';
+      }
+    }
+
+
+    /* -----------------------------------------
+       ⑥ スライダーの設定
+
+       spots.length で配置場所の数を取得する。
+
+       現在は24か所なので、
+       最大24個まで表示できる。
+
+       配置場所を追加した場合も、
+       最大値が自動的に更新される。
+       ----------------------------------------- */
+
+    slider.max = String(spots.length);
+
+
+    /* -----------------------------------------
+       ⑦ スライダーを動かしたときの処理
+
+       inputイベントはスライダーを
+       動かすたびに発生する。
+
+       render()を呼び出して表示を更新。
+       ----------------------------------------- */
+
+    slider.addEventListener('input', () => {
+
+      // スライダーの値を数値に変換
+      const count = Number(slider.value);
+
+      // プレゼントを再表示
+      render(count);
+
+    });
+
+
+    /* -----------------------------------------
+       ⑧ ページを開いたときの初期表示
+
+       HTMLのvalue="5"を読み取り、
+       最初に5個のプレゼントを表示する。
+       ----------------------------------------- */
+
+    render(Number(slider.value));
+
+  </script>
 </body>
 </html>
