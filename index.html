@@ -1,43 +1,142 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>届いたプレゼント</title>
-  <style>
-    body {
-      margin: 0;
-      background: #f8f4ee;
-      font-family: sans-serif;
-      text-align: center;
-      color: #55483f;
-    }
-
-    main {
-      max-width: 960px;
-      margin: 40px auto;
-      padding: 16px;
-    }
-
-    h1 {
-      font-size: 28px;
-    }
-
-    .room {
-      background: #e9e1d5;
-      padding: 40px 16px;
-      border-radius: 12px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>届いたプレゼント</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0; background:#f8f5ef; color:#564338; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+  main {max-width:1100px; margin:0 auto; padding:22px 12px 65px}
+  h1 {font-size:clamp(23px,4vw,33px);text-align:center;margin:12px 0 8px}
+  .intro {text-align:center;line-height:1.8;margin:0 0 22px}
+  .room {position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:12px; background:#f1eee1; box-shadow:0 2px 16px #55443320}
+  .room-bg {display:block; width:100%;height:100%;object-fit:fill}
+  .gift {position:absolute; height:auto; pointer-events:none; user-select:none; -webkit-user-drag:none}
+  section {background:white; padding:20px; border-radius:12px; margin-top:20px; border:1px solid #e6ded3}
+  h2 {font-size:19px;margin:0 0 12px}
+  .counter {display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+  input[type=range] {flex:1;min-width:170px;accent-color:#88735f}
+  .count {font-variant-numeric:tabular-nums;min-width:65px}
+  .hint {font-size:13px;color:#806e60;line-height:1.6}
+  .gifts-list {display:flex;flex-wrap:wrap;gap:8px}
+  .gift-button {border:1px solid #c9b8a3;background:#fff8ee;border-radius:9px;padding:10px 14px;color:#66503a;cursor:pointer}
+  .gift-button:focus-visible {outline:3px solid #3d83d6;outline-offset:2px}
+  dialog {border:1px solid #dfd0bc;border-radius:14px;max-width:min(90vw,430px);padding:25px;box-shadow:0 12px 40px #0003}
+  dialog::backdrop {background:#0008}
+  .close {padding:8px 18px;border-radius:7px;border:1px solid #cab69e;background:#fff6ea}
+</style>
 </head>
 <body>
-  <main>
-    <h1>届いたプレゼント 🎁</h1>
-    <div class="room">
-      <p>ここにお部屋の画像を表示します！</p>
+<main>
+  <h1>届いたプレゼント 🎁</h1>
+  <p class="intro">お部屋に、少しずつ贈り物が届いています。</p>
+  <div class="room" id="room" aria-label="プレゼントが増えていくお部屋">
+    <img class="room-bg" src="room.png" alt="ステンドグラスの窓とソファのあるお部屋">
+  </div>
+  <section>
+    <h2>プレゼントを届ける（表示テスト）</h2>
+    <div class="counter">
+      <label for="count">仮の投稿数</label>
+      <input type="range" id="count" min="0" max="24" value="5">
+      <strong class="count" id="count-label">5個</strong>
     </div>
-    <p>みんなの贈り物が少しずつ増えていく場所。</p>
-  </main>
+    <p class="hint">スライダーを動かすとプレゼントが増えるよ。今はテスト用で、投稿の保存や送信はまだできません。</p>
+  </section>
+  <section>
+    <h2>届いたプレゼント</h2>
+    <div class="gifts-list" id="list"></div>
+    <p class="hint">ボタンを押すと中身を表示。ここも仮のメッセージだよ。</p>
+  </section>
+</main>
+<dialog id="detail">
+  <h2 id="detail-title"></h2>
+  <p id="detail-text"></p>
+  <form method="dialog"><button class="close">閉じる</button></form>
+</dialog>
+<script>
+  // 素材は元のサイズごとに：丸い箱3種・四角い箱3種・小さな包み4種
+  const images = {
+    round: ['gift01.png','gift02.png','gift03.png'],
+    square:['gift04.png','gift05.png','gift06.png'],
+    small: ['gift07.png','gift08.png','gift09.png','gift10.png']
+  };
+
+  // 元画像1920x1080上での位置（左上x・y、横幅w）。奥から手前へ。
+  // 同じ場所で重なる場合、後から追加した贈り物が手前に表示される。
+  const spots = [
+    // ソファ
+    {x:1245,y:626,w:153,type:'round'},
+    {x:1271,y:551,w:113,type:'square'},
+    {x:1464,y:620,w:146,type:'round'},
+    {x:1490,y:547,w:109,type:'square'},
+    // 右のテーブル
+    {x:1375,y:742,w:151,type:'round'},
+    {x:1401,y:667,w:113,type:'square'},
+    {x:1565,y:751,w:92,type:'small'},
+    // 左の机
+    {x:125,y:442,w:148,type:'round'},
+    {x:151,y:367,w:111,type:'square'},
+    {x:300,y:450,w:91,type:'small'},
+    // 床：奥側から手前側へ
+    {x:1024,y:817,w:145,type:'round'},
+    {x:1185,y:849,w:92,type:'small'},
+    {x:908,y:873,w:154,type:'round'},
+    {x:933,y:800,w:114,type:'square'},
+    {x:738,y:855,w:91,type:'small'},
+    {x:625,y:890,w:154,type:'round'},
+    {x:652,y:815,w:112,type:'square'},
+    {x:1341,y:877,w:142,type:'round'},
+    {x:1456,y:908,w:90,type:'small'},
+    {x:380,y:881,w:145,type:'round'},
+    {x:405,y:809,w:111,type:'square'},
+    {x:1110,y:945,w:90,type:'small'},
+    {x:1630,y:900,w:142,type:'round'},
+    {x:1778,y:943,w:90,type:'small'}
+  ];
+
+  // 乱数に見えるが投稿番号で固定される選び方。
+  // 毎回画像が変わらないので、後からFirebase接続しても表示が安定する。
+  function chooseImage(type, n) {
+    const choices = images[type];
+    return choices[(n * 7 + Math.floor(n/3)) % choices.length];
+  }
+  const room = document.getElementById('room');
+  const list = document.getElementById('list');
+  const slider = document.getElementById('count');
+  const label = document.getElementById('count-label');
+  const modal = document.getElementById('detail');
+
+  function render(count) {
+    room.querySelectorAll('.gift').forEach(el => el.remove());
+    list.replaceChildren();
+    label.textContent = `${count}個`;
+    for (let i=0; i<count; i++) {
+      const spot = spots[i];
+      const img = document.createElement('img');
+      img.className = 'gift';
+      img.src = chooseImage(spot.type, i);
+      img.alt = '';
+      img.style.left = `${spot.x / 1920 * 100}%`;
+      img.style.top = `${spot.y / 1080 * 100}%`;
+      img.style.width = `${spot.w / 1920 * 100}%`;
+      img.style.zIndex = String(i + 1);
+      room.appendChild(img);
+      const button = document.createElement('button');
+      button.className = 'gift-button';
+      button.textContent = `🎁 その${i+1}`;
+      button.addEventListener('click', () => {
+        document.getElementById('detail-title').textContent = `届いたプレゼント その${i+1}`;
+        document.getElementById('detail-text').textContent = 'こちらに投稿者名・コメント・作品リンクが入ります。';
+        modal.showModal();
+      });
+      list.appendChild(button);
+    }
+    if (count === 0) list.textContent = 'まだプレゼントは届いていません。';
+  }
+  slider.max = String(spots.length);
+  slider.addEventListener('input', () => render(Number(slider.value)));
+  render(Number(slider.value));
+</script>
 </body>
 </html>
