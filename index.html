@@ -285,6 +285,24 @@
             <strong id="size-label">150px</strong>
           </div>
         </div>
+                  <!-- 配置情報の出力 -->
+          <div id="export-controls" hidden>
+
+            <button id="copy-spots" class="gift-button" type="button">
+              配置情報を一括コピー
+            </button>
+
+            <textarea
+              id="spots-output"
+              rows="8"
+              readonly
+              hidden
+              style="width: 100%; margin-top: 10px;"
+            ></textarea>
+
+            <p class="hint" id="copy-status"></p>
+
+          </div>
 
       <div class="counter">
         <label for="count">仮の投稿数</label>
@@ -893,6 +911,54 @@
         const sizeSlider = document.getElementById('gift-size');
         const sizeLabel = document.getElementById('size-label');
 
+                  /* -----------------------------------------
+            配置情報の一括コピー
+            ----------------------------------------- */
+
+          const exportControls = document.getElementById('export-controls');
+          const copySpots = document.getElementById('copy-spots');
+          const spotsOutput = document.getElementById('spots-output');
+          const copyStatus = document.getElementById('copy-status');
+
+          // spots配列を貼り付け用のコードに変換
+          function generateSpotsCode() {
+
+            const lines = spots.map(spot => {
+              return `  {x:${spot.x}, y:${spot.y}, w:${spot.w}, type:'${spot.type}'},`;
+            });
+
+            return 'const spots = [\n' +
+              lines.join('\n') +
+              '\n];';
+
+          }
+
+          // コピーボタンを押したとき
+          copySpots.addEventListener('click', async () => {
+
+            // 現在の配置情報をコードに変換
+            const code = generateSpotsCode();
+
+            // テキスト欄にも表示
+            spotsOutput.value = code;
+            spotsOutput.hidden = false;
+
+            // クリップボードにコピー
+            try {
+              await navigator.clipboard.writeText(code);
+
+              copyStatus.textContent =
+                `${spots.length}個分の配置情報をコピーしました！`;
+
+            } catch (error) {
+
+              copyStatus.textContent =
+                '上のテキスト欄から手動でコピーしてください。';
+
+            }
+
+          });
+
         // 選択したプレゼントに合わせてスライダーを更新
         function updateSizeControls(spot) {
           sizeControls.hidden = false;
@@ -946,6 +1012,13 @@
 
       // 調整中だけ説明文を表示
       editStatus.hidden = !editMode;
+
+                // 調整モード中だけコピー機能を表示
+          exportControls.hidden = !editMode;
+
+          // 出力欄とメッセージをリセット
+          spotsOutput.hidden = true;
+          copyStatus.textContent = '';
 
       // 調整中は投稿数スライダーを無効化
       slider.disabled = editMode;
