@@ -204,7 +204,13 @@
         /* 配置調整中はプレゼントを選択可能にする */
         .room.editing .gift {
           pointer-events: auto;
-          cursor: pointer;
+          cursor: grab;
+          touch-action: none;
+        }
+
+        /* ドラッグ中のカーソル */
+        .room.editing .gift:active {
+          cursor: grabbing;
         }
 
         /* 選択中のプレゼントに赤い枠をつける */
@@ -665,6 +671,87 @@
             editStatus.textContent =
               `その${i + 1}：x=${spot.x}, y=${spot.y}, w=${spot.w}`;
 
+            });
+
+                    /* -------------------------------------
+            配置調整：ドラッグによる移動
+            ------------------------------------- */
+
+          // ドラッグ開始時の情報
+          let drag = null;
+
+          // 指やマウスで押したとき
+          img.addEventListener('pointerdown', (e) => {
+
+            if (!editMode) return;
+
+            // 部屋の現在の表示サイズを取得
+            const rect = room.getBoundingClientRect();
+
+            // ドラッグ開始時の座標を保存
+            drag = {
+              pointerId: e.pointerId,
+              startX: e.clientX,
+              startY: e.clientY,
+              originalX: spot.x,
+              originalY: spot.y,
+              scaleX: 1920 / rect.width,
+              scaleY: 1080 / rect.height
+            };
+
+            // 移動するプレゼントを選択
+            selectedIndex = i;
+
+            room.querySelectorAll('.gift').forEach(el => {
+              el.classList.remove('selected');
+            });
+
+            img.classList.add('selected');
+
+            editStatus.textContent =
+              `その${i + 1}：x=${spot.x}, y=${spot.y}, w=${spot.w}`;
+
+            // 指が画像の外に出ても移動を続ける
+            img.setPointerCapture(e.pointerId);
+
+          });
+
+          // 指やマウスを動かしたとき
+          img.addEventListener('pointermove', (e) => {
+
+            if (!editMode || !drag) return;
+            if (e.pointerId !== drag.pointerId) return;
+
+            // 移動距離を元画像のピクセル単位に変換
+            const dx = (e.clientX - drag.startX) * drag.scaleX;
+            const dy = (e.clientY - drag.startY) * drag.scaleY;
+
+            // spots内の座標を更新
+            spot.x = Math.round(drag.originalX + dx);
+            spot.y = Math.round(drag.originalY + dy);
+
+            // 画像の表示位置を更新
+            img.style.left = `${spot.x / 1920 * 100}%`;
+            img.style.top = `${spot.y / 1080 * 100}%`;
+
+            // 現在の数値を表示
+            editStatus.textContent =
+              `その${i + 1}：x=${spot.x}, y=${spot.y}, w=${spot.w}`;
+
+          });
+
+          // 指やマウスを離したとき
+          img.addEventListener('pointerup', () => {
+            drag = null;
+          });
+
+          // 操作が中断されたとき
+          img.addEventListener('pointercancel', () => {
+            drag = null;
+          });
+
+          img.addEventListener('lostpointercapture', () => {
+            drag = null;
           });
 
         // 完成した画像要素を部屋に追加
