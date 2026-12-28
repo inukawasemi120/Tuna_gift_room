@@ -200,6 +200,18 @@
       border: 1px solid #cab69e;
       background: #fff6ea;
     }
+
+        /* 配置調整中はプレゼントを選択可能にする */
+        .room.editing .gift {
+          pointer-events: auto;
+          cursor: pointer;
+        }
+
+        /* 選択中のプレゼントに赤い枠をつける */
+        .room.editing .gift.selected {
+          outline: 2px dashed #e05b5b;
+        }
+
   </style>
 </head>
 
@@ -632,6 +644,29 @@
 
         img.style.zIndex = String(i + 1);
 
+                  // プレゼントを選択する処理
+          img.addEventListener('click', () => {
+
+            // 通常モードでは何もしない
+            if (!editMode) return;
+
+            // 選択したプレゼントの番号を保存
+            selectedIndex = i;
+
+            // 以前の選択枠を解除
+            room.querySelectorAll('.gift').forEach(el => {
+              el.classList.remove('selected');
+            });
+
+            // 選択した画像に枠をつける
+            img.classList.add('selected');
+
+            // 現在の配置情報を表示
+            editStatus.textContent =
+              `その${i + 1}：x=${spot.x}, y=${spot.y}, w=${spot.w}`;
+
+          });
+
         // 完成した画像要素を部屋に追加
         room.appendChild(img);
 
@@ -737,6 +772,9 @@
 
     // 配置調整モードの状態
     let editMode = false;
+    
+    // 選択中の配置番号（未選択の場合はnull）
+    let selectedIndex = null;
 
     // 切り替えボタンと説明文を取得
     const editToggle = document.getElementById('edit-toggle');
@@ -747,6 +785,14 @@
 
       // ONとOFFを切り替える
       editMode = !editMode;
+
+        // 部屋にeditingクラスを付け外しする
+        room.classList.toggle('editing', editMode);
+
+        // 選択状態をリセット
+        selectedIndex = null;
+
+        editStatus.textContent = '配置調整中です。';
 
       // ボタンの文字を更新
       editToggle.textContent =
