@@ -241,6 +241,15 @@
     <section>
       <h2>プレゼントを届ける（表示テスト）</h2>
 
+      <!-- 配置調整モード切り替え -->
+      <button id="edit-toggle" class="gift-button" type="button">
+        配置調整モード：OFF
+      </button>
+
+      <p class="hint" id="edit-status" hidden>
+        配置調整中です。
+      </p>
+
       <div class="counter">
         <label for="count">仮の投稿数</label>
 
@@ -721,6 +730,42 @@
        ----------------------------------------- */
 
     render(Number(slider.value));
+
+    /* -----------------------------------------
+   ⑨ 配置調整モード
+   ----------------------------------------- */
+
+    // 配置調整モードの状態
+    let editMode = false;
+
+    // 切り替えボタンと説明文を取得
+    const editToggle = document.getElementById('edit-toggle');
+    const editStatus = document.getElementById('edit-status');
+
+    // ボタンを押したときの処理
+    editToggle.addEventListener('click', () => {
+
+      // ONとOFFを切り替える
+      editMode = !editMode;
+
+      // ボタンの文字を更新
+      editToggle.textContent =
+        `配置調整モード：${editMode ? 'ON' : 'OFF'}`;
+
+      // 調整中だけ説明文を表示
+      editStatus.hidden = !editMode;
+
+      // 調整中は投稿数スライダーを無効化
+      slider.disabled = editMode;
+
+      // 調整中はすべてのプレゼントを表示
+      if (editMode) {
+        render(spots.length);
+      } else {
+        render(Number(slider.value));
+      }
+
+    });
 
   </script>
 </body>
