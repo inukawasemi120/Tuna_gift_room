@@ -268,6 +268,24 @@
         配置調整中です。
       </p>
 
+              <!-- プレゼントのサイズ調整 -->
+        <div id="size-controls" hidden>
+          <div class="counter">
+            <label for="gift-size">サイズ</label>
+
+            <input
+              type="range"
+              id="gift-size"
+              min="20"
+              max="500"
+              step="1"
+              value="150"
+            >
+
+            <strong id="size-label">150px</strong>
+          </div>
+        </div>
+
       <div class="counter">
         <label for="count">仮の投稿数</label>
 
@@ -667,6 +685,8 @@
             // 選択した画像に枠をつける
             img.classList.add('selected');
 
+              updateSizeControls(spot);
+
             // 現在の配置情報を表示
             editStatus.textContent =
               `その${i + 1}：x=${spot.x}, y=${spot.y}, w=${spot.w}`;
@@ -707,6 +727,7 @@
             });
 
             img.classList.add('selected');
+              updateSizeControls(spot);
 
             editStatus.textContent =
               `その${i + 1}：x=${spot.x}, y=${spot.y}, w=${spot.w}`;
@@ -867,6 +888,41 @@
     const editToggle = document.getElementById('edit-toggle');
     const editStatus = document.getElementById('edit-status');
 
+            // サイズ調整用の要素を取得
+        const sizeControls = document.getElementById('size-controls');
+        const sizeSlider = document.getElementById('gift-size');
+        const sizeLabel = document.getElementById('size-label');
+
+        // 選択したプレゼントに合わせてスライダーを更新
+        function updateSizeControls(spot) {
+          sizeControls.hidden = false;
+          sizeSlider.value = spot.w;
+          sizeLabel.textContent = `${spot.w}px`;
+        }
+
+        // サイズスライダーを動かしたときの処理
+        sizeSlider.addEventListener('input', () => {
+
+          if (!editMode || selectedIndex === null) return;
+
+          // 選択中の配置情報と画像を取得
+          const spot = spots[selectedIndex];
+          const img = room.querySelectorAll('.gift')[selectedIndex];
+
+          // 横幅を更新
+          spot.w = Number(sizeSlider.value);
+
+          // 画像の表示サイズを変更
+          img.style.width = `${spot.w / 1920 * 100}%`;
+
+          // 数値表示を更新
+          sizeLabel.textContent = `${spot.w}px`;
+
+          editStatus.textContent =
+            `その${selectedIndex + 1}：x=${spot.x}, y=${spot.y}, w=${spot.w}`;
+
+        });
+
     // ボタンを押したときの処理
     editToggle.addEventListener('click', () => {
 
@@ -878,6 +934,9 @@
 
         // 選択状態をリセット
         selectedIndex = null;
+
+          // 選択解除時はサイズ調整欄を隠す
+            sizeControls.hidden = true;
 
         editStatus.textContent = '配置調整中です。';
 
