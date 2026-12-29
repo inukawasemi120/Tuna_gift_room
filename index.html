@@ -470,11 +470,11 @@
       {x:831, y:679, w:196, type:'round'},
       {x:618, y:614, w:114, type:'square'},
       {x:1042, y:680, w:91, type:'small'},
-      {x:247, y:786, w:191, type:'round'},
+      {x:247, y:786, w:191, type:'round', image:'gift01.png'},
       {x:869, y:622, w:112, type:'square'},
       {x:403, y:463, w:111, type:'round'},
       {x:291, y:436, w:137, type:'small'},
-      {x:1146, y:824, w:235, type:'round'},
+      {x:1146, y:824, w:235, type:'round', image:'gift02_v2.png'},
       {x:201, y:438, w:144, type:'square'},
       {x:633, y:546, w:90, type:'small'},
       {x:1397, y:813, w:191, type:'round'},
@@ -492,7 +492,7 @@
       {x:293, y:620, w:99, type:'small'},
       {x:123, y:870, w:195, type:'round'},
       {x:900, y:812, w:208, type:'round'},
-      {x:453, y:778, w:240, type:'round'},
+      {x:453, y:778, w:240, type:'round', image:'gift02_v2.png'},
       {x:686, y:765, w:183, type:'square'},
       {x:585, y:863, w:210, type:'square'},
       {x:329, y:906, w:154, type:'square'},
@@ -612,7 +612,7 @@
         img.className = 'gift';
 
         // 画像ファイルを選択
-        img.src = chooseImage(spot.type, i);
+        img.src = spot.image || chooseImage(spot.type, i);
 
         // 装飾画像なので空の代替テキスト
         img.alt = '';
