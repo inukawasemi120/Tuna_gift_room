@@ -218,6 +218,68 @@
           outline: 2px dashed #e05b5b;
         }
 
+
+/* =========================================
+   コメント投稿フォーム
+   ========================================= */
+
+/* フォーム全体の配置 */
+#gift-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 入力欄の見出し */
+#gift-form label {
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+/* テキスト・URL・コメントの入力欄 */
+#gift-form input,
+#gift-form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #c9b8a3;
+  border-radius: 8px;
+  background: #fffcf8;
+  color: #564338;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+/* コメント欄は縦方向に拡張可能 */
+#gift-form textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+/* 補足説明の余白 */
+#gift-form .hint {
+  margin: 0;
+}
+
+/* 投稿ボタン */
+#gift-submit {
+  margin-top: 10px;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #88735f;
+  color: white;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* 投稿できない状態のボタン */
+#gift-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
   </style>
 </head>
 
@@ -331,6 +393,74 @@
         今はテスト用で、投稿の保存や送信はまだできません。
       </p>
     </section>
+
+<!-- =====================================
+     コメント投稿フォーム
+     ===================================== -->
+
+<section>
+
+  <h2>お歳暮を届ける</h2>
+
+  <p class="hint">
+    メッセージを添えてお歳暮を届けよう！
+  </p>
+
+  <form id="gift-form">
+
+    <!-- 投稿者名 -->
+    <label for="gift-name">
+      お名前（任意）
+    </label>
+
+    <input
+      type="text"
+      id="gift-name"
+      maxlength="50"
+      placeholder="匿名でも参加できます"
+    >
+
+    <!-- コメント -->
+    <label for="gift-comment">
+      メッセージ（必須）
+    </label>
+
+    <textarea
+      id="gift-comment"
+      rows="5"
+      maxlength="1000"
+      placeholder="メッセージを入力してください"
+      required
+    ></textarea>
+
+    <!-- 作品リンク -->
+    <label for="gift-url">
+      作品URL（任意）
+    </label>
+
+    <input
+      type="url"
+      id="gift-url"
+      maxlength="2048"
+      placeholder="https://..."
+    >
+
+    <p class="hint">
+      イラストや小説などの作品リンクも添えられます。
+    </p>
+
+    <!-- 投稿ボタン -->
+    <button
+      type="submit"
+      id="gift-submit"
+      disabled
+    >
+      🎁 お歳暮を届ける
+    </button>
+
+  </form>
+
+</section>
 
     <!-- =====================================
          届いたプレゼントの一覧
