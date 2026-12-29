@@ -453,10 +453,11 @@
     <button
       type="submit"
       id="gift-submit"
-      disabled
     >
       🎁 お歳暮を届ける
     </button>
+
+    <p class="hint" id="submit-status" role="status"></p>
 
   </form>
 
@@ -1127,6 +1128,68 @@
 
     });
 
-  </script>
+
+/* =========================================
+   コメントの投稿処理（仮実装）
+   ========================================= */
+
+// 投稿内容を保存する配列
+const posts = [];
+
+// 投稿フォームの要素を取得
+const giftForm = document.getElementById('gift-form');
+const giftName = document.getElementById('gift-name');
+const giftComment = document.getElementById('gift-comment');
+const giftUrl = document.getElementById('gift-url');
+const submitStatus = document.getElementById('submit-status');
+
+// フォームが送信されたときの処理
+giftForm.addEventListener('submit', (e) => {
+
+  // ページの再読み込みを防ぐ
+  e.preventDefault();
+
+  // 入力内容を取得
+  const name = giftName.value.trim();
+  const comment = giftComment.value.trim();
+  const url = giftUrl.value.trim();
+
+  // 空白だけのコメントは受け付けない
+  if (!comment) {
+    submitStatus.textContent =
+      'メッセージを入力してください。';
+    return;
+  }
+
+  // URLはhttpまたはhttpsのみ受け付ける
+  if (url && !/^https?:\/\//i.test(url)) {
+    submitStatus.textContent =
+      '作品URLはhttps://またはhttp://から入力してください。';
+    return;
+  }
+
+  // 1件分の投稿データを作成
+  const post = {
+    name: name || '匿名',
+    comment: comment,
+    url: url,
+    createdAt: new Date().toISOString()
+  };
+
+  // 投稿データを配列の末尾に追加
+  posts.push(post);
+
+  // 入力欄を空に戻す
+  giftForm.reset();
+
+  // 投稿結果を表示
+  submitStatus.textContent =
+    `お歳暮を届けました！（テスト投稿：${posts.length}件）`;
+
+});
+
+</script>
+
+
 </body>
 </html>
