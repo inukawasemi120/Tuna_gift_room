@@ -280,6 +280,31 @@
   cursor: default;
 }
 
+  /* 投稿者名 */
+  #detail-name {
+    font-weight: bold;
+    font-size: 14px;
+    color: #806e60;
+  }
+
+  /* コメント本文 */
+  #detail-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+  }
+
+  /* 作品リンク */
+  #detail-link {
+    color: #88735f;
+    font-size: 14px;
+  }
+
+  /* 閉じるボタンの上の余白 */
+  #detail form {
+    margin-top: 20px;
+  }
+
   </style>
 </head>
 
@@ -500,9 +525,21 @@
     <!-- プレゼント番号 -->
     <h2 id="detail-title"></h2>
 
+    <!-- 投稿者名 -->
+    <p id="detail-name"></p>
+
     <!-- 投稿内容 -->
     <p id="detail-text"></p>
 
+    <!-- 作品リンク -->
+    <a
+      id="detail-link"
+      target="_blank"
+      rel="noopener noreferrer"
+      hidden
+    >
+      作品を見る ↗
+    </a>
     <form method="dialog">
       <button class="close">閉じる</button>
     </form>
@@ -916,19 +953,46 @@
            ボタンをクリックしたときの処理
            ------------------------------------- */
 
-        button.addEventListener('click', () => {
+                button.addEventListener('click', () => {
 
-          // ポップアップのタイトルを更新
-          document.getElementById(
-            'detail-title'
-          ).textContent =
+          // 対応する投稿データを取得
+          const post = posts[i];
+
+          // ポップアップ内の要素を取得
+          const detailTitle = document.getElementById('detail-title');
+          const detailName = document.getElementById('detail-name');
+          const detailText = document.getElementById('detail-text');
+          const detailLink = document.getElementById('detail-link');
+
+          // プレゼント番号を表示
+          detailTitle.textContent =
             `届いたプレゼント その${i + 1}`;
 
-          // 今はテスト用の固定メッセージ
-          document.getElementById(
-            'detail-text'
-          ).textContent =
-            'こちらに投稿者名・コメント・作品リンクが入ります。';
+          // 前回表示したリンクをリセット
+          detailLink.hidden = true;
+          detailLink.removeAttribute('href');
+
+          // 実際の投稿がある場合
+          if (post) {
+
+            // 投稿者名とコメントを表示
+            detailName.textContent = `${post.name}さんより`;
+            detailText.textContent = post.comment;
+
+            // 作品URLがある場合だけリンクを表示
+            if (post.url && /^https?:\/\//i.test(post.url)) {
+              detailLink.href = post.url;
+              detailLink.hidden = false;
+            }
+
+          } else {
+
+            // 配置調整・スライダーテスト用の仮表示
+            detailName.textContent = '';
+            detailText.textContent =
+              'こちらは表示テスト用のプレゼントです。';
+
+          }
 
           // ポップアップを開く
           modal.showModal();
