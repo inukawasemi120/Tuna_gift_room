@@ -381,7 +381,7 @@
           id="count"
           min="0"
           max="24"
-          value="5"
+          value="0"
         >
 
         <!-- 現在の投稿数を表示 -->
@@ -731,6 +731,9 @@
         // i番目の配置情報を取得する
         const spot = spots[i];
 
+          // 配置場所がある場合だけ画像を表示する
+            if (spot) {
+
 
         /* -------------------------------------
            プレゼント画像を作成
@@ -891,6 +894,8 @@
 
         // 完成した画像要素を部屋に追加
         room.appendChild(img);
+
+          }
 
 
         /* -------------------------------------
@@ -1120,11 +1125,11 @@
       slider.disabled = editMode;
 
       // 調整中はすべてのプレゼントを表示
-      if (editMode) {
-        render(spots.length);
-      } else {
-        render(Number(slider.value));
-      }
+              if (editMode) {
+          render(spots.length);
+        } else {
+          render(posts.length);
+        }
 
     });
 
@@ -1178,6 +1183,12 @@ giftForm.addEventListener('submit', (e) => {
 
   // 投稿データを配列の末尾に追加
   posts.push(post);
+
+    // 調整モードでなければ投稿数に応じて表示
+    if (!editMode) {
+      render(posts.length);
+    }
+
 
   // 入力欄を空に戻す
   giftForm.reset();
