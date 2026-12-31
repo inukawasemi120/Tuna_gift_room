@@ -552,8 +552,11 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   
        // Firestoreの機能を読み込む
-      import {
-        getFirestore
+            import {
+        getFirestore,
+        collection,
+        addDoc,
+        serverTimestamp
       } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   
   // TODO: Add SDKs for Firebase products that you want to use
@@ -1240,7 +1243,7 @@ const giftUrl = document.getElementById('gift-url');
 const submitStatus = document.getElementById('submit-status');
 
 // フォームが送信されたときの処理
-giftForm.addEventListener('submit', (e) => {
+    giftForm.addEventListener('submit', async (e) => {
 
   // ページの再読み込みを防ぐ
   e.preventDefault();
@@ -1265,28 +1268,54 @@ giftForm.addEventListener('submit', (e) => {
   }
 
   // 1件分の投稿データを作成
-  const post = {
-    name: name || '匿名',
-    comment: comment,
-    url: url,
-    createdAt: new Date().toISOString()
-  };
+        const post = {
+          name: name || '匿名',
+          comment: comment,
+          url: url,
+          createdAt: serverTimestamp()
+        };
 
-  // 投稿データを配列の末尾に追加
-  posts.push(post);
+        // 投稿ボタンを取得
+        const submitButton = document.getElementById('gift-submit');
 
-    // 調整モードでなければ投稿数に応じて表示
-    if (!editMode) {
-      render(posts.length);
-    }
+        // 通信中の二重投稿を防ぐ
+        submitButton.disabled = true;
+        submitStatus.textContent = 'お歳暮を届けています…';
 
+        try {
 
-  // 入力欄を空に戻す
-  giftForm.reset();
+          // Firestoreのpostsコレクションに保存
+          await addDoc(collection(db, 'posts'), post);
 
-  // 投稿結果を表示
-  submitStatus.textContent =
-    `お歳暮を届けました！（テスト投稿：${posts.length}件）`;
+          // 保存に成功したらブラウザ内の配列にも追加
+          posts.push(post);
+
+          // プレゼントの表示を更新
+          if (!editMode) {
+            render(posts.length);
+          }
+
+          // 入力欄を空に戻す
+          giftForm.reset();
+
+          // 投稿完了メッセージ
+          submitStatus.textContent =
+            'お歳暮を届けました！';
+
+        } catch (error) {
+
+          // 保存に失敗した場合
+          console.error(error);
+
+          submitStatus.textContent =
+            `投稿に失敗しました：${error.message}`;
+
+        } finally {
+
+          // 投稿ボタンを再び有効にする
+          submitButton.disabled = false;
+
+        }
 
 });
 
