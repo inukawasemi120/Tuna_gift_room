@@ -553,11 +553,14 @@
   
        // Firestoreの機能を読み込む
             import {
-        getFirestore,
-        collection,
-        addDoc,
-        serverTimestamp
-      } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+              getFirestore,
+              collection,
+              addDoc,
+              serverTimestamp,
+              onSnapshot,
+              query,
+              orderBy
+            } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   
   // TODO: Add SDKs for Firebase products that you want to use
   // https://firebase.google.com/docs/web/setup#available-libraries
@@ -1287,14 +1290,6 @@ const submitStatus = document.getElementById('submit-status');
           // Firestoreのpostsコレクションに保存
           await addDoc(collection(db, 'posts'), post);
 
-          // 保存に成功したらブラウザ内の配列にも追加
-          posts.push(post);
-
-          // プレゼントの表示を更新
-          if (!editMode) {
-            render(posts.length);
-          }
-
           // 入力欄を空に戻す
           giftForm.reset();
 
@@ -1318,6 +1313,48 @@ const submitStatus = document.getElementById('submit-status');
         }
 
 });
+
+      /* =========================================
+        Firestoreからのリアルタイム読み込み
+        ========================================= */
+
+      // 投稿を日時の古い順に取得する設定
+      const postsQuery = query(
+        collection(db, 'posts'),
+        orderBy('createdAt', 'asc')
+      );
+
+      // 投稿データの変更を監視する
+      onSnapshot(postsQuery, (snapshot) => {
+
+        // 現在のposts配列を空にする
+        posts.length = 0;
+
+        // Firestoreから取得した投稿を順番に格納
+        snapshot.forEach((doc) => {
+
+          posts.push({
+            ...doc.data(),
+            id: doc.id
+          });
+
+        });
+
+        // 調整モードでなければ表示を更新
+        if (!editMode) {
+          render(posts.length);
+        }
+
+      }, (error) => {
+
+        // 読み込みに失敗した場合
+        console.error('投稿の読み込みに失敗しました', error);
+
+        submitStatus.textContent =
+          '投稿データの読み込みに失敗しました。';
+
+      });
+
 
 </script>
 
