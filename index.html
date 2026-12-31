@@ -23,7 +23,7 @@
     /* ページ全体の背景・文字色・フォント */
     body {
       margin: 0;
-      background: #f8f5ef;
+      background: #e8ede6;
       color: #564338;
       font-family:
         -apple-system,
@@ -305,6 +305,15 @@
     margin-top: 20px;
   }
 
+
+        /* 投稿状況・投稿完了メッセージ */
+        #submit-status {
+          font-size: 16px;
+          font-weight: bold;
+          text-align: center;
+          color: #806e60;
+        }
+
   </style>
 </head>
 
@@ -452,8 +461,8 @@
 
     <textarea
       id="gift-comment"
-      rows="5"
-      maxlength="1000"
+      rows="2"
+      maxlength="280"
       placeholder="メッセージを入力してください"
       required
     ></textarea>
