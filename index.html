@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- ブラウザのタブに表示されるタイトル -->
-  <title>綱紀さんのおうちにお歳暮を送ろう！</title>
+  <title>綱紀さんのおうちに贈りものを送ろう！</title>
 
   <style>
     /* =========================================
@@ -324,10 +324,10 @@
          ページ上部：タイトルとお部屋
          ===================================== -->
 
-    <h1>綱紀さんのおうちにお歳暮を送ろう！</h1>
+    <h1>綱紀さんのおうちに贈りものを送ろう！</h1>
 
     <p class="intro">
-      コメントを投稿するとお歳暮が増えるよ
+      コメントを投稿すると贈りものが増えるよ
     </p>
 
     <!--
@@ -339,7 +339,7 @@
     <div
       class="room"
       id="room"
-      aria-label="お歳暮が増えていくお部屋"
+      aria-label="贈りものが増えていくお部屋"
     >
       <img
         class="room-bg"
@@ -434,10 +434,10 @@
 
 <section>
 
-  <h2>お歳暮を届ける</h2>
+  <h2>贈りものを届ける</h2>
 
   <p class="hint">
-    メッセージを添えてお歳暮を届けよう！
+    メッセージを添えて贈りものを届けよう！
   </p>
 
   <form id="gift-form">
@@ -502,7 +502,7 @@
          ===================================== -->
 
     <section>
-      <h2>お歳暮の中身</h2>
+      <h2>贈りものの中身</h2>
 
       <!--
         JavaScriptによって
@@ -1291,7 +1291,7 @@ const submitStatus = document.getElementById('submit-status');
 
         // 通信中の二重投稿を防ぐ
         submitButton.disabled = true;
-        submitStatus.textContent = 'お歳暮を届けています…';
+        submitStatus.textContent = '贈りものを届けています…';
 
         try {
 
@@ -1303,7 +1303,7 @@ const submitStatus = document.getElementById('submit-status');
 
           // 投稿完了メッセージ
           submitStatus.textContent =
-            'お歳暮を届けました！';
+            '贈りものを届けました！';
 
         } catch (error) {
 
